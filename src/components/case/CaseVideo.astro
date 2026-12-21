@@ -151,4 +151,20 @@ const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, 
 	.chapter[aria-current] .chapter-time {
 		color: rgb(var(--accent));
 	}
+	/* En móvil la lista va debajo del vídeo y con todos los textos era muy larga:
+	   se ven el minuto y el título, y el texto solo del capítulo en curso. Los
+	   demás siguen disponibles para lectores de pantalla. */
+	@media (max-width: 767px) {
+		.chapter {
+			padding-block: 0.5rem;
+		}
+		.chapter:not([aria-current]) .chapter-text {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
+		}
+	}
 </style>
