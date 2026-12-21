@@ -20,14 +20,13 @@ const cases = (await getCollection("cases", (e) => e.data.section === "produccio
 	id="casos"
 	index="01"
 	eyebrow="Proyectos"
-	title="Producto propio, <em class='t-accent'>en producción.</em>"
+	title="Producto propio, en producción."
 	intro="Tres proyectos que muestran cómo construyo. Abre cada franja para ver el proyecto."
 >
 	<div class="persiana-v" data-persiana data-hover data-anchor>
 		{
 			cases.map((entry, i) => {
 				const c = entry.data;
-				const num = String(i + 1).padStart(2, "0");
 				const headId = `case-head-${i}`;
 				const bodyId = `case-body-${i}`;
 				const active = i === 0;
@@ -42,7 +41,6 @@ const cases = (await getCollection("cases", (e) => e.data.section === "produccio
 								aria-controls={bodyId}
 								data-strip-head
 							>
-								<span class="t-data strip-num">{num}</span>
 								<span class="strip-label font-heading">{c.title}</span>
 							</button>
 						</h3>
@@ -67,8 +65,8 @@ const cases = (await getCollection("cases", (e) => e.data.section === "produccio
 								<p class="strip-title font-heading text-ink">{c.title}</p>
 								<p class="mt-3 max-w-[52ch] text-ink-soft">{c.summary}</p>
 								<div class="mt-5 flex flex-wrap items-center justify-between gap-4">
-									<p class="t-data uppercase tracking-wider text-ink-muted">{c.tags.join(" · ")}</p>
-									<a href={`/casos/${entry.id}`} class="t-data link-underline uppercase tracking-wider text-ink hover:text-accent-ink">
+									<p class="t-data text-ink-muted">{c.tags.join(" · ")}</p>
+									<a href={`/casos/${entry.id}`} class="t-data link-underline text-ink hover:text-accent-ink">
 										Ver proyecto <span aria-hidden="true">→</span>
 									</a>
 								</div>
@@ -121,9 +119,6 @@ const cases = (await getCollection("cases", (e) => e.data.section === "produccio
 	.strip-head:focus-visible {
 		outline: 2px solid rgb(var(--accent-ink));
 		outline-offset: -2px;
-	}
-	.strip-num {
-		color: rgb(var(--accent-ink));
 	}
 	.strip-label {
 		font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
@@ -187,7 +182,7 @@ const cases = (await getCollection("cases", (e) => e.data.section === "produccio
 			position: absolute;
 			inset: 0;
 			flex-direction: column;
-			justify-content: space-between;
+			justify-content: flex-end;
 			align-items: flex-start;
 			padding: 1.5rem 1.25rem;
 		}

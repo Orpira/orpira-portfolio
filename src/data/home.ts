@@ -124,7 +124,7 @@ export const steps: Step[] = [
 ];
 
 export const about = {
-	title: "IT, producto y formación <em class='t-accent'>en la misma persona.</em>",
+	title: "IT, producto y formación en la misma persona.",
 	paragraphs: [
 		"Soy Orlando Pineda Raad. He pasado más de 15 años gestionando el departamento de TI de una empresa de logística: soporte técnico avanzado y formación a usuarios internos y externos. Los últimos años los he dedicado a construir el software que me habría gustado tener.",
 		"PRL Master nació así: en el curso de PRL de 30 horas, convertí el examen en Word en la app de tests que usamos los compañeros del curso.",
@@ -196,7 +196,7 @@ export const labProjects: LabProject[] = [
 ];
 
 export const contact = {
-	title: "¿Te interesa algo de <em class='t-accent'>lo que has visto?</em>",
+	title: "¿Te interesa algo de lo que has visto?",
 	intro:
 		"Escríbeme si quieres comentar un proyecto, una idea o cualquier cosa de las que hay aquí.",
 	whatsapp: "https://wa.me/34643684541",
