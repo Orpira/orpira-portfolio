@@ -19,7 +19,9 @@ const channels = [
 ---
 
 <footer>
-	<div class="container-site border-t border-line py-20 md:py-24">
+	{/* La línea superior va dentro de los márgenes del contenido, como en las secciones. */}
+	<div class="container-site">
+	<div class="border-t border-line py-20 md:py-24">
 		{/* Portada y casos ya terminan con su propia llamada: no se repite. */}
 		{showCta && (
 		<>
@@ -83,5 +85,6 @@ const channels = [
 			<p>© {year} Orlando Pineda Raad</p>
 			<a class="link-underline hover:text-ink" href="/privacidad">Política de privacidad</a>
 		</div>
+	</div>
 	</div>
 </footer>

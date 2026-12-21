@@ -55,12 +55,12 @@ const chapters = [
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 ---
 
-<Section id="demo-inout" title="Demostración de Inout">
-	<p class="mb-6 max-w-[65ch] text-ink-soft">
-		Un recorrido de 1:19 por la app: del fichaje en la tablet de la bodega a la liquidación
-		que recibe nómina. Los datos son ficticios. El vídeo tiene música y no tiene voz: los
-		textos de la pantalla y los capítulos de al lado explican cada paso.
-	</p>
+<Section
+	id="demo-inout"
+	eyebrow="Demostración"
+	title="Así funciona Inout."
+	intro="Un recorrido de 1:19 por la app: del fichaje en la tablet de la bodega a la liquidación que recibe nómina. Los datos son ficticios. El vídeo tiene música y no tiene voz: los textos de la pantalla y los capítulos explican cada paso."
+>
 
 	<inout-video class="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
 		<div class="relative overflow-hidden rounded-ds-lg border border-line bg-[#0f4c4a] lg:sticky lg:top-24">

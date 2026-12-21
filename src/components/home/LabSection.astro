@@ -375,19 +375,18 @@ const caseByTitle = new Map(
 	.lab-btn--app:hover .lab-arrow {
 		transform: translate(2px, -2px);
 	}
-	/* En móvil, los dos botones a lo ancho y en una sola fila. */
+	/* En móvil, un botón debajo del otro y a todo el ancho: ningún texto se corta,
+	   tampoco «Ver el vídeo de la demo», que es más largo que «Abrir la app». */
 	@media (max-width: 480px) {
 		.lab-body {
 			padding-inline: 1.25rem;
 		}
 		.lab-actions {
-			flex-wrap: nowrap;
+			flex-direction: column;
 			gap: 0.5rem;
 		}
 		.lab-btn {
-			flex: 1;
-			padding: 0 0.75rem;
-			font-size: 0.875rem;
+			width: 100%;
 		}
 	}
 
