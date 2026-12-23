@@ -55,7 +55,8 @@ const P = {
 	prl: { label: "PRL Master", href: "/casos/prl-master" },
 	webwiz: { label: "WebWiz Quiz", href: "/casos/webwiz" },
 	balance: { label: "Private Balance", href: "/casos/private-balance" },
-	domino: { label: "Dominó 3D", href: "https://domino-3d.orpira.es/" },
+	// El dominó vive dentro de la suite de juegos: la prueba lleva a su caso.
+	domino: { label: "Dominó 3D", href: "/casos/juegos" },
 	delicias: { label: "Las Delicias", href: "/casos/las-delicias" },
 	inout: { label: "Inout", href: "/casos/inout" },
 };
