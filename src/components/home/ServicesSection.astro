@@ -1,197 +1,232 @@
 ---
 /**
- * «Qué construyo» en persiana horizontal.
- * Filas a todo el ancho; la abierta se despliega hacia abajo con la
- * descripción, el stack y los proyectos donde se ve. Una abierta cada vez.
- * Se abre al pasar el ratón por la cabecera, con clic o con teclado. El hover
- * tiene una espera y un bloqueo breves (ver src/scripts/persiana.ts) para que
- * el cambio de altura de las filas no encadene aperturas.
+ * «Qué construyo» como mapa de pruebas: cada capacidad en una fila y cada
+ * proyecto en una columna. Una marca dice «esto lo hice aquí» y lleva al
+ * proyecto. Todo se ve de un vistazo, sin abrir nada.
+ * En móvil la tabla no cabe: cada capacidad va con sus proyectos debajo.
  */
 import Section from "../ui/Section.astro";
 import { capabilities } from "../../data/home";
+
+// Columnas: los proyectos que aparecen como prueba, en el orden en que importan.
+const ORDEN = ["Las Delicias", "Inout", "PRL Master", "Private Balance", "WebWiz Quiz", "Dominó 3D"];
+const mapa = new Map<string, string>();
+capabilities.forEach((c) => c.proof.forEach((p) => mapa.set(p.label, p.href)));
+const proyectos = [...mapa.keys()].sort((a, b) => {
+	const ia = ORDEN.indexOf(a);
+	const ib = ORDEN.indexOf(b);
+	return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+});
+const externo = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {});
+const usa = (cap: (typeof capabilities)[number], proyecto: string) => cap.proof.some((p) => p.label === proyecto);
 ---
 
 <Section
 	id="capacidades"
-	index="03"
 	eyebrow="Qué construyo"
 	title="Lo que sé hacer, con pruebas."
-	intro="Abre cada capacidad para ver dónde la he aplicado."
+	intro="Cada marca es un proyecto donde lo he hecho. Ábrela para verlo."
 >
-	<div class="persiana-h" data-persiana data-hover="head" data-anchor>
-		{
-			capabilities.map((cap, i) => {
-				const headId = `cap-head-${i}`;
-				const bodyId = `cap-body-${i}`;
-				const active = i === 0;
-				return (
-					<article class="strip" data-strip data-active={active ? "true" : "false"}>
-						<h3 class="m-0">
-							<button
-								type="button"
-								id={headId}
-								class="strip-head"
-								aria-expanded={active ? "true" : "false"}
-								aria-controls={bodyId}
-								data-strip-head
-							>
-								<span class="strip-label font-heading">{cap.title}</span>
-								<span aria-hidden="true" class="strip-icon" />
-							</button>
-						</h3>
-						<div id={bodyId} class="strip-body" role="region" aria-labelledby={headId} inert={!active}>
-							<div class="strip-inner">
-								<p class="max-w-[48ch] text-[1.0625rem] leading-relaxed text-ink-soft">{cap.summary}</p>
-								<div>
-									<p class="t-data text-ink-muted">{cap.tech.join(" · ")}</p>
-									<p class="t-data mt-3 flex flex-wrap gap-x-4 gap-y-1">
-										<span class="text-ink-muted">Dónde verlo</span>
-										{cap.proof.map((proof) => (
-											<a
-												href={proof.href}
-												class="link-underline text-ink hover:text-accent-ink"
-												{...(proof.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
-											>
-												{proof.label} <span aria-hidden="true">↗</span>
-											</a>
-										))}
-									</p>
-								</div>
-							</div>
-						</div>
-					</article>
-				);
-			})
-		}
+	{/* Escritorio y tableta: la tabla completa. */}
+	<div class="mapa hidden md:block" data-mapa>
+		<table class="w-full border-collapse text-left">
+			<caption class="sr-only">Capacidades y proyectos donde se ha aplicado cada una</caption>
+			<thead>
+				<tr>
+					<th scope="col" class="mapa-esquina"><span class="sr-only">Capacidad</span></th>
+					{
+						proyectos.map((p, j) => (
+							<th scope="col" class="mapa-proyecto" data-col={j}>
+								<a href={mapa.get(p)} {...externo(mapa.get(p)!)} class="mapa-proyecto-link">
+									{p}
+								</a>
+							</th>
+						))
+					}
+				</tr>
+			</thead>
+			<tbody>
+				{
+					capabilities.map((cap) => (
+						<tr class="mapa-fila">
+							<th scope="row" class="mapa-capacidad">
+								<span class="block font-heading text-[1.625rem] leading-[1.1] text-ink">{cap.title}</span>
+								<span class="mt-2 block max-w-[46ch] text-[0.9375rem] font-normal leading-relaxed text-ink-soft">{cap.summary}</span>
+								<span class="t-data mt-2 block font-normal text-ink-muted">{cap.tech.join(", ")}</span>
+							</th>
+							{proyectos.map((p, j) => (
+								<td class="mapa-celda" data-col={j}>
+									{usa(cap, p) ? (
+										<a
+											href={mapa.get(p)}
+											{...externo(mapa.get(p)!)}
+											class="mapa-marca"
+											aria-label={`${cap.title}: ver ${p}`}
+											title={p}
+										/>
+									) : (
+										<span class="mapa-vacio" aria-hidden="true" />
+									)}
+									{!usa(cap, p) && <span class="sr-only">No</span>}
+								</td>
+							))}
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
 	</div>
+
+	{/* Móvil: cada capacidad con sus proyectos debajo. */}
+	<ul class="md:hidden" role="list">
+		{
+			capabilities.map((cap) => (
+				<li class="border-t border-line py-6 first:border-ink">
+					<h3 class="font-heading text-[1.625rem] leading-[1.1] text-ink">{cap.title}</h3>
+					<p class="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{cap.summary}</p>
+					<p class="t-data mt-2 text-ink-muted">{cap.tech.join(", ")}</p>
+					<p class="mt-4 flex flex-wrap gap-2">
+						{cap.proof.map((p) => (
+							<a href={p.href} {...externo(p.href)} class="mapa-chip">
+								{p.label}
+							</a>
+						))}
+					</p>
+				</li>
+			))
+		}
+	</ul>
 </Section>
 
 <script>
-	import "../../scripts/persiana";
+	// Al pasar por una columna (cabecera o celda) se resalta el proyecto entero.
+	document.querySelectorAll<HTMLElement>("[data-mapa]").forEach((mapa) => {
+		const marcar = (col: string | null) => {
+			mapa.querySelectorAll<HTMLElement>("[data-col]").forEach((el) => {
+				el.toggleAttribute("data-on", col !== null && el.dataset.col === col);
+			});
+		};
+		mapa.addEventListener("pointerover", (e) => {
+			const celda = (e.target as HTMLElement).closest<HTMLElement>("[data-col]");
+			marcar(celda?.dataset.col ?? null);
+		});
+		mapa.addEventListener("pointerleave", () => marcar(null));
+		mapa.addEventListener("focusin", (e) => {
+			const celda = (e.target as HTMLElement).closest<HTMLElement>("[data-col]");
+			marcar(celda?.dataset.col ?? null);
+		});
+		mapa.addEventListener("focusout", () => marcar(null));
+	});
 </script>
 
 <style>
-	.persiana-h {
-		/* El scroll lo corrige persiana.ts; que el navegador no lo haga por su cuenta. */
-		overflow-anchor: none;
+	.mapa table {
+		table-layout: fixed;
 		border-top: 1px solid rgb(var(--ink));
 		border-bottom: 1px solid rgb(var(--ink));
 	}
-	.strip {
-		border-top: 1px solid rgb(var(--line));
-		transition: background-color 0.4s;
+	.mapa-esquina {
+		width: 46%;
 	}
-	.strip:first-child {
-		border-top: 0;
+	/* Columnas de proyecto iguales, para que la rejilla se lea como un tablero. */
+	.mapa-proyecto {
+		width: 9%;
+		padding: 1rem 0.5rem 1.25rem;
+		vertical-align: bottom;
+		text-align: center;
+		font-weight: 500;
+		font-size: 0.875rem;
+		line-height: 1.25;
+		transition: background-color 0.2s ease;
 	}
-	.strip[data-active="true"] {
-		background: rgb(var(--accent) / 0.08);
-	}
-
-	.strip-head {
-		display: grid;
-		grid-template-columns: 1fr 1.5rem;
-		align-items: baseline;
-		width: 100%;
-		gap: 0.75rem;
-		padding: 1.25rem 0.5rem;
-		text-align: left;
-		cursor: pointer;
-	}
-	.strip-head:focus-visible {
-		outline: 2px solid rgb(var(--accent-ink));
-		outline-offset: -2px;
-	}
-	.strip-label {
-		font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem);
-		line-height: 1;
-		letter-spacing: -0.015em;
+	.mapa-proyecto-link {
 		color: rgb(var(--ink));
-		transition:
-			transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-			color 0.3s;
+		text-decoration: none;
 	}
-	.strip-head:hover .strip-label,
-	.strip[data-active="true"] .strip-label {
+	.mapa-proyecto-link:hover,
+	.mapa-proyecto[data-on] .mapa-proyecto-link {
 		color: rgb(var(--accent-ink));
 	}
-	.strip-head:hover .strip-label {
-		transform: translateX(0.5rem);
+	.mapa-proyecto-link:focus-visible,
+	.mapa-marca:focus-visible {
+		outline: 2px solid rgb(var(--accent-ink));
+		outline-offset: 3px;
+		border-radius: 2px;
 	}
 
-	/* Indicador + / − */
-	.strip-icon {
-		position: relative;
-		align-self: center;
-		width: 1.1rem;
-		height: 1.1rem;
+	.mapa-fila {
+		border-top: 1px solid rgb(var(--line));
 	}
-	.strip-icon::before,
-	.strip-icon::after {
-		content: "";
-		position: absolute;
-		left: 0;
-		top: 50%;
-		width: 100%;
-		height: 1.5px;
+	.mapa-capacidad {
+		padding: 1.5rem 2rem 1.5rem 0;
+		vertical-align: top;
+		font-weight: inherit;
+	}
+	.mapa-celda {
+		text-align: center;
+		vertical-align: middle;
+		transition: background-color 0.2s ease;
+	}
+	[data-col][data-on] {
+		background: rgb(var(--accent) / 0.07);
+	}
+
+	/* La marca: un cuadrado lleno, como una ficha puesta en el tablero. */
+	.mapa-marca {
+		display: inline-block;
+		width: 1rem;
+		height: 1rem;
+		border-radius: 3px;
 		background: rgb(var(--ink));
-		transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
-	}
-	.strip-icon::after {
-		transform: rotate(90deg);
-	}
-	.strip[data-active="true"] .strip-icon::after {
-		transform: rotate(0deg);
-	}
-
-	.strip-body {
-		max-height: 0;
-		overflow: hidden;
-		opacity: 0;
 		transition:
-			max-height 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-			opacity 0.3s;
+			transform 0.2s ease,
+			background-color 0.2s ease;
 	}
-	.strip[data-active="true"] .strip-body {
-		max-height: 24rem;
-		opacity: 1;
+	.mapa-marca:hover,
+	[data-on] .mapa-marca {
+		background: rgb(var(--accent-ink));
 	}
-	.strip-inner {
-		display: grid;
-		gap: 1.25rem;
-		padding: 0 0.5rem 1.75rem;
+	.mapa-marca:hover {
+		transform: scale(1.25);
 	}
-
-	@media (min-width: 768px) {
-		.strip-head {
-			grid-template-columns: 1fr 1.5rem;
-			padding: 1.5rem 0.75rem;
-		}
-		.strip-inner {
-			grid-template-columns: 1.1fr 1fr;
-			gap: 2.5rem;
-			align-items: start;
-			padding: 0 0.75rem 2rem;
-		}
-	}
-	@media (max-width: 767px) {
-		.strip-inner {
-			padding-left: 0.5rem;
-		}
+	.mapa-vacio {
+		display: inline-block;
+		width: 4px;
+		height: 4px;
+		border-radius: 999px;
+		background: rgb(var(--line));
 	}
 
-	/* Cierre instantáneo de la franja anterior en pantallas táctiles (persiana.ts). */
-	.strip[data-instant] .strip-body {
-		transition: none !important;
+	.mapa-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 2.5rem;
+		border: 1px solid rgb(var(--line));
+		border-radius: 999px;
+		padding: 0 0.9rem;
+		font-size: 0.9375rem;
+		color: rgb(var(--ink));
+	}
+	.mapa-chip::before {
+		content: "";
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 2px;
+		background: rgb(var(--ink));
+	}
+	.mapa-chip:hover {
+		border-color: rgb(var(--ink));
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.strip,
-		.strip-body,
-		.strip-label,
-		.strip-icon::before,
-		.strip-icon::after {
-			transition: none !important;
+		.mapa-marca,
+		.mapa-celda,
+		.mapa-proyecto {
+			transition: none;
+		}
+		.mapa-marca:hover {
+			transform: none;
 		}
 	}
 </style>
