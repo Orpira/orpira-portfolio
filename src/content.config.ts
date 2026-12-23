@@ -26,7 +26,12 @@ const cases = defineCollection({
 			headline: z.string(),
 			/** Versión corta para la portada (fila del índice). */
 			summary: z.string(),
+			/** Título para buscadores: qué es, con las palabras que usaría quien lo busca. Se le añade «| OrPiRa». */
+			seoTitle: z.string().max(60),
 			seoDescription: z.string().max(170),
+			/** Fechas del caso (AAAA-MM-DD). Cambia `updated` al revisar el contenido: va al sitemap. */
+			published: z.iso.date(),
+			updated: z.iso.date(),
 			/** Frase corta para la imagen Open Graph (scripts/generate-og.mjs). */
 			ogLine: z.string().max(80).optional(),
 			role: z.string(),
@@ -43,6 +48,8 @@ const cases = defineCollection({
 					src: z.string(),
 					poster: z.string(),
 					duration: z.string(),
+					/** Día en que se publicó el vídeo (AAAA-MM-DD). */
+					uploaded: z.iso.date(),
 					intro: z.string(),
 					chapters: z.array(z.object({ at: z.number(), title: z.string(), text: z.string() })).min(1),
 				})

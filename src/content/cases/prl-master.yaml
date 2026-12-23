@@ -10,6 +10,9 @@ summary: >-
   El material de un curso de PRL convertido en una app para estudiar: 170 preguntas por
   temas, opciones barajadas, corrección inmediata y salas en red con ranking en directo.
 ogLine: De los documentos del curso a una app para estudiar.
+seoTitle: 'PRL Master: tests de prevención de riesgos laborales'
+published: '2026-10-28'
+updated: '2026-11-25'
 seoDescription: >-
   Caso de estudio de PRL Master: 170 preguntas de PRL, selector de temas con señales,
   modo individual y por turnos, y salas en red con ranking en directo.
@@ -169,6 +172,7 @@ demoVideo:
   src: /videos/prl-master-demo.mp4
   poster: /videos/prl-master-demo-poster.webp
   duration: '1:19'
+  uploaded: '2026-11-25'
   intro: 'Recorrido de 1:19 por PRL Master con datos de demostración: de la portada a una sala en red con ranking
     en directo.'
   chapters:

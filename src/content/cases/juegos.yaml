@@ -11,6 +11,9 @@ summary: >-
   Dominó 3D, ¡Stop!, Categorías rápidas, Triki y Puntos y Cajas: salas con código, turnos
   y ranking por juego, sobre un núcleo común.
 ogLine: Cinco juegos en línea sobre un mismo núcleo.
+seoTitle: 'Juegos multijugador online: Dominó 3D, Stop y Triki'
+published: '2026-11-08'
+updated: '2026-11-25'
 seoDescription: >-
   Caso de estudio de la suite de juegos de OrPiRa: Dominó 3D, ¡Stop!, Categorías rápidas,
   Triki y Puntos y Cajas, multijugador en línea sobre un núcleo común.
@@ -136,6 +139,7 @@ demoVideo:
   src: /videos/juegos-demo.mp4
   poster: /videos/juegos-demo-poster.webp
   duration: '1:19'
+  uploaded: '2026-11-25'
   intro: 'Recorrido de 1:19 por la suite de juegos: portada común, una partida de ¡Stop!, el ranking semanal y el
     Dominó 3D.'
   chapters:

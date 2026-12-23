@@ -3,6 +3,7 @@
 // Textos y cifras en src/data/home.ts (null = pendiente).
 export const prerender = true;
 
+import { getCollection } from "astro:content";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import HomeHero from "../components/home/HomeHero.astro";
 import ProofStrip from "../components/home/ProofStrip.astro";
@@ -14,9 +15,13 @@ import LabSection from "../components/home/LabSection.astro";
 import ContactSection from "../components/home/ContactSection.astro";
 import { seo } from "../data/home";
 import { homeJsonLd } from "../data/seo";
+
+const cases = (await getCollection("cases"))
+	.sort((a, b) => a.data.order - b.data.order)
+	.map((c) => ({ slug: c.id, title: c.data.title }));
 ---
 
-<SiteLayout title={seo.title} description={seo.description} isHome jsonLd={homeJsonLd}>
+<SiteLayout title={seo.title} description={seo.description} isHome jsonLd={homeJsonLd(cases)}>
 	<HomeHero />
 	<ProofStrip />
 	<CasesSection />

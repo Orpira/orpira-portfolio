@@ -148,6 +148,13 @@ Si despliegas en GitHub Pages, la base usada será `/orpira-portfolio`.
 - ✅ Proyectos destacados
 - ✅ Información de contacto
 
+## 🔎 Posicionamiento (SEO)
+
+- **Título y descripción:** la portada en `src/data/home.ts` (`seo`); cada caso en su YAML (`seoTitle`, máx. 60, y `seoDescription`, máx. 170).
+- **Fechas:** al revisar un caso, cambia `updated` en su YAML. Va al sitemap y a los datos estructurados.
+- **Datos estructurados (schema.org):** `src/data/seo.ts`. Se comprueban en <https://search.google.com/test/rich-results>.
+- **Sitemap:** `/sitemap.xml` se genera solo con los casos de la colección. Hay que enviarlo una vez en Google Search Console y Bing Webmaster Tools.
+
 ## 📝 Licencia
 
 Este proyecto está bajo la Licencia MIT.
