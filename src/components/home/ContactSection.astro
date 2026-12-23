@@ -86,9 +86,12 @@ const errorText = "mt-1.5 hidden text-sm text-red-700 dark:text-red-300";
 			<div class="mt-6 grid gap-6 sm:grid-cols-2">
 				<div>
 					<label for="cf-reason" class="font-medium text-ink">Motivo de contacto</label>
-					<select id="cf-reason" name="category" class={field}>
-						{Object.entries(categories).map(([value, label]) => <option value={value} selected={value === "other"}>{label}</option>)}
+					<select id="cf-reason" name="category" required class={field} aria-describedby="cf-reason-error">
+						{/* Sin motivo elegido de antemano: «Otro» por defecto falseaba la clasificación. */}
+						<option value="" disabled selected>Elige un motivo</option>
+						{Object.entries(categories).map(([value, label]) => <option value={value}>{label}</option>)}
 					</select>
+					<p id="cf-reason-error" class={errorText}>Elige el motivo del mensaje.</p>
 				</div>
 				<div>
 					<label for="cf-company" class="font-medium text-ink">Empresa (opcional)</label>
@@ -216,7 +219,7 @@ const errorText = "mt-1.5 hidden text-sm text-red-700 dark:text-red-300";
 	const status = document.querySelector<HTMLElement>("#cf-status");
 	const submit = document.querySelector<HTMLButtonElement>("#cf-submit");
 
-	type Field = HTMLInputElement | HTMLTextAreaElement;
+	type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 
 	const showError = (input: Field, show: boolean) => {
 		const error = document.getElementById(`${input.id}-error`);
@@ -242,7 +245,7 @@ const errorText = "mt-1.5 hidden text-sm text-red-700 dark:text-red-300";
 
 	if (form && submit) {
 		const fields = Array.from(
-			form.querySelectorAll<Field>("#cf-name, #cf-email, #cf-message, #cf-consent"),
+			form.querySelectorAll<Field>("#cf-name, #cf-email, #cf-reason, #cf-message, #cf-consent"),
 		);
 
 		// Valida al salir del campo y corrige en vivo una vez marcado el error.

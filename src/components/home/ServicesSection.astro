@@ -1,202 +1,404 @@
 ---
 /**
- * «Qué construyo» en persiana horizontal.
- * Filas a todo el ancho; la abierta se despliega hacia abajo con la
- * descripción, el stack y los proyectos donde se ve. Una abierta cada vez.
- * Se abre al pasar el ratón por la cabecera, con clic o con teclado. El hover
- * tiene una espera y un bloqueo breves (ver src/scripts/persiana.ts) para que
- * el cambio de altura de las filas no encadene aperturas.
+ * «Qué construyo» como selector de capacidades con su muro de pruebas.
+ *
+ * A la izquierda, las capacidades; a la derecha, todos los proyectos como
+ * fichas con su portada. Al elegir una capacidad se encienden los proyectos
+ * donde la he aplicado y el resto se apaga. Un proyecto nuevo es una ficha
+ * más en la rejilla (crece hacia abajo), nunca una columna que aprieta.
+ *
+ * Mientras nadie toca nada, recorre las capacidades sola con una barra de
+ * progreso; se para en cuanto se pasa el ratón, se enfoca o se elige una, y
+ * no se mueve con «reducir movimiento».
  */
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
 import Section from "../ui/Section.astro";
 import { capabilities } from "../../data/home";
+
+// Proyectos: todos los que aparecen como prueba, sin repetir, en orden de aparición.
+const casos = await getCollection("cases");
+const porHref = new Map(casos.map((c) => [`/casos/${c.id}`, c]));
+const proyectos: { label: string; href: string; caso?: (typeof casos)[number] }[] = [];
+for (const cap of capabilities) {
+	for (const p of cap.proof) {
+		if (!proyectos.some((x) => x.label === p.label)) proyectos.push({ ...p, caso: porHref.get(p.href) });
+	}
+}
+const externo = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {});
 ---
 
 <Section
 	id="capacidades"
-	index="03"
 	eyebrow="Qué construyo"
-	title="Lo que sé hacer, <em class='t-accent'>con pruebas.</em>"
-	intro="Pasa por cada capacidad para ver dónde la he aplicado."
+	title="Lo que sé hacer, con pruebas."
+	intro="Elige una capacidad y se encienden los proyectos donde la he aplicado."
 >
-	<div class="persiana-h" data-persiana data-hover="head" data-anchor>
-		{
-			capabilities.map((cap, i) => {
-				const num = String(i + 1).padStart(2, "0");
-				const headId = `cap-head-${i}`;
-				const bodyId = `cap-body-${i}`;
-				const active = i === 0;
-				return (
-					<article class="strip" data-strip data-active={active ? "true" : "false"}>
-						<h3 class="m-0">
-							<button
-								type="button"
-								id={headId}
-								class="strip-head"
-								aria-expanded={active ? "true" : "false"}
-								aria-controls={bodyId}
-								data-strip-head
-							>
-								<span class="t-data strip-num">{num}</span>
-								<span class="strip-label font-heading">{cap.title}</span>
-								<span aria-hidden="true" class="strip-icon" />
-							</button>
-						</h3>
-						<div id={bodyId} class="strip-body" role="region" aria-labelledby={headId} inert={!active}>
-							<div class="strip-inner">
-								<p class="max-w-[48ch] text-[1.0625rem] leading-relaxed text-ink-soft">{cap.summary}</p>
-								<div>
-									<p class="t-data uppercase tracking-wider text-ink-muted">{cap.tech.join(" · ")}</p>
-									<p class="t-data mt-3 flex flex-wrap gap-x-4 gap-y-1 uppercase tracking-wider">
-										<span class="text-ink-muted">Dónde verlo</span>
-										{cap.proof.map((proof) => (
-											<a
-												href={proof.href}
-												class="link-underline text-ink hover:text-accent-ink"
-												{...(proof.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}
-											>
-												{proof.label} <span aria-hidden="true">↗</span>
-											</a>
-										))}
-									</p>
-								</div>
-							</div>
+	<div class="cap" data-cap>
+		<ul class="cap-lista" role="list">
+			{
+				capabilities.map((cap, i) => (
+					<li>
+						<button
+							type="button"
+							class="cap-boton"
+							data-cap-boton={i}
+							data-proyectos={cap.proof.map((p) => p.label).join("|")}
+							aria-pressed={i === 0 ? "true" : "false"}
+						>
+							<span class="cap-titulo font-heading">{cap.title}</span>
+							<span class="cap-cuenta t-data">{cap.proof.length}</span>
+							<span class="cap-progreso" aria-hidden="true" />
+						</button>
+						<div class="cap-detalle" data-cap-detalle={i} hidden={i !== 0}>
+							<p class="text-[0.9875rem] leading-relaxed text-ink-soft">{cap.summary}</p>
+							<p class="t-data mt-2 text-ink-muted">{cap.tech.join(", ")}</p>
 						</div>
-					</article>
-				);
-			})
-		}
+					</li>
+				))
+			}
+		</ul>
+
+		<div class="cap-muro-wrap">
+			{/* En móvil, la explicación de la capacidad elegida va aquí, sobre sus proyectos. */}
+			<div class="cap-detalle-movil md:hidden" data-cap-movil aria-hidden="true">
+				<p class="text-[0.9375rem] leading-relaxed text-ink-soft">{capabilities[0].summary}</p>
+				<p class="t-data mt-2 text-ink-muted">{capabilities[0].tech.join(", ")}</p>
+			</div>
+			<p class="sr-only" aria-live="polite" data-cap-anuncio />
+			<ul class="cap-muro" role="list">
+				{
+					proyectos.map((p) => (
+						<li class="cap-ficha" data-ficha={p.label} data-on={capabilities[0].proof.some((x) => x.label === p.label) ? "" : undefined}>
+							<a href={p.href} {...externo(p.href)} class="cap-ficha-link">
+								<span class="cap-ficha-img">
+									{p.caso?.data.cover ? (
+										<Image
+											src={p.caso.data.cover as ImageMetadata}
+											alt=""
+											widths={[320, 640]}
+											sizes="(min-width: 1024px) 220px, 45vw"
+											class="h-full w-full object-cover object-top"
+											loading="lazy"
+										/>
+									) : (
+										<span class="cap-ficha-vacia font-heading" aria-hidden="true">
+											{p.label.slice(0, 1)}
+										</span>
+									)}
+								</span>
+								<span class="cap-ficha-pie">
+									<span class="cap-ficha-nombre">{p.label}</span>
+									<span aria-hidden="true" class="cap-ficha-flecha">
+										{p.href.startsWith("http") ? "↗" : "→"}
+									</span>
+								</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
 	</div>
 </Section>
 
 <script>
-	import "../../scripts/persiana";
+	const reducir = window.matchMedia("(prefers-reduced-motion: reduce)");
+	const ESPERA = 5200; // ms por capacidad en el recorrido automático
+
+	document.querySelectorAll<HTMLElement>("[data-cap]").forEach((raiz) => {
+		const botones = [...raiz.querySelectorAll<HTMLButtonElement>("[data-cap-boton]")];
+		const detalles = [...raiz.querySelectorAll<HTMLElement>("[data-cap-detalle]")];
+		const fichas = [...raiz.querySelectorAll<HTMLElement>("[data-ficha]")];
+		const anuncio = raiz.querySelector<HTMLElement>("[data-cap-anuncio]");
+		const movil = raiz.querySelector<HTMLElement>("[data-cap-movil]");
+		let actual = 0;
+		let auto = !reducir.matches;
+		let temporizador = 0;
+		let visible = false;
+
+		// La barra de la capacidad activa se llena mientras dura su turno.
+		const reiniciarBarra = () => {
+			raiz.style.setProperty("--espera", `${ESPERA}ms`);
+			raiz.toggleAttribute("data-auto", auto && visible);
+			botones.forEach((b) => {
+				const barra = b.querySelector<HTMLElement>(".cap-progreso");
+				if (!barra) return;
+				barra.style.animation = "none";
+				void barra.offsetWidth;
+				barra.style.animation = "";
+			});
+		};
+
+		const elegir = (i: number, anunciar: boolean) => {
+			actual = i;
+			const lista = (botones[i].dataset.proyectos ?? "").split("|");
+			botones.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+			detalles.forEach((d, j) => (d.hidden = j !== i));
+			if (movil) movil.innerHTML = detalles[i].innerHTML;
+			fichas.forEach((f) => f.toggleAttribute("data-on", lista.includes(f.dataset.ficha ?? "")));
+			if (anunciar && anuncio) anuncio.textContent = `${botones[i].querySelector(".cap-titulo")?.textContent}: ${lista.join(", ")}`;
+			reiniciarBarra();
+		};
+
+		const programar = () => {
+			clearTimeout(temporizador);
+			if (!auto || !visible) return;
+			temporizador = window.setTimeout(() => {
+				elegir((actual + 1) % botones.length, false);
+				programar();
+			}, ESPERA);
+		};
+
+		// Cualquier gesto de la persona detiene el recorrido.
+		const parar = () => {
+			if (!auto) return;
+			auto = false;
+			clearTimeout(temporizador);
+			raiz.removeAttribute("data-auto");
+		};
+
+		botones.forEach((b, i) =>
+			b.addEventListener("click", () => {
+				parar();
+				elegir(i, true);
+			}),
+		);
+		raiz.addEventListener("pointerenter", (e) => {
+			if ((e as PointerEvent).pointerType === "mouse") parar();
+		});
+		raiz.addEventListener("focusin", parar);
+
+		// Teclado: flechas arriba y abajo entre capacidades.
+		raiz.addEventListener("keydown", (e) => {
+			const i = botones.indexOf(document.activeElement as HTMLButtonElement);
+			if (i < 0 || !["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
+			e.preventDefault();
+			const avanza = e.key === "ArrowDown" || e.key === "ArrowRight";
+			const j = (i + (avanza ? 1 : botones.length - 1)) % botones.length;
+			botones[j].focus();
+			elegir(j, true);
+		});
+
+		new IntersectionObserver(
+			([entrada]) => {
+				visible = entrada.isIntersecting;
+				reiniciarBarra();
+				programar();
+			},
+			{ threshold: 0.35 },
+		).observe(raiz);
+	});
 </script>
 
 <style>
-	.persiana-h {
-		/* El scroll lo corrige persiana.ts; que el navegador no lo haga por su cuenta. */
-		overflow-anchor: none;
+	.cap {
+		display: grid;
+		gap: 2rem;
 		border-top: 1px solid rgb(var(--ink));
-		border-bottom: 1px solid rgb(var(--ink));
+		padding-top: 1.5rem;
 	}
-	.strip {
-		border-top: 1px solid rgb(var(--line));
-		transition: background-color 0.4s;
-	}
-	.strip:first-child {
-		border-top: 0;
-	}
-	.strip[data-active="true"] {
-		background: rgb(var(--accent) / 0.08);
+	@media (min-width: 1024px) {
+		.cap {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			gap: 3.5rem;
+			align-items: start;
+		}
 	}
 
-	.strip-head {
-		display: grid;
-		grid-template-columns: 2.5rem 1fr 1.5rem;
-		align-items: baseline;
+	/* Lista de capacidades. */
+	.cap-boton {
+		position: relative;
+		display: flex;
 		width: 100%;
-		gap: 0.75rem;
-		padding: 1.25rem 0.5rem;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.85rem 0 0.95rem;
+		border-bottom: 1px solid rgb(var(--line));
 		text-align: left;
 		cursor: pointer;
 	}
-	.strip-head:focus-visible {
-		outline: 2px solid rgb(var(--accent-ink));
-		outline-offset: -2px;
+	.cap-titulo {
+		font-size: clamp(1.45rem, 1.1rem + 1.2vw, 2.1rem);
+		line-height: 1.05;
+		color: rgb(var(--ink-muted));
+		transition: color 0.25s ease;
 	}
-	.strip-num {
-		color: rgb(var(--accent-ink));
-	}
-	.strip-label {
-		font-size: clamp(1.6rem, 1.1rem + 2vw, 3rem);
-		line-height: 1;
-		letter-spacing: -0.015em;
+	.cap-boton:hover .cap-titulo,
+	.cap-boton[aria-pressed="true"] .cap-titulo {
 		color: rgb(var(--ink));
-		transition:
-			transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
-			color 0.3s;
 	}
-	.strip-head:hover .strip-label,
-	.strip[data-active="true"] .strip-label {
+	.cap-cuenta {
+		color: rgb(var(--ink-muted));
+	}
+	.cap-boton[aria-pressed="true"] .cap-cuenta {
 		color: rgb(var(--accent-ink));
 	}
-	.strip-head:hover .strip-label {
-		transform: translateX(0.5rem);
+	.cap-boton:focus-visible {
+		outline: 2px solid rgb(var(--accent-ink));
+		outline-offset: 2px;
 	}
-
-	/* Indicador + / − */
-	.strip-icon {
-		position: relative;
-		align-self: center;
-		width: 1.1rem;
-		height: 1.1rem;
-	}
-	.strip-icon::before,
-	.strip-icon::after {
-		content: "";
+	/* La línea inferior de la capacidad activa: llena, o llenándose en el recorrido. */
+	.cap-progreso {
 		position: absolute;
 		left: 0;
-		top: 50%;
+		bottom: -1px;
+		height: 2px;
+		width: 0;
+		background: rgb(var(--accent-ink));
+	}
+	.cap-boton[aria-pressed="true"] .cap-progreso {
 		width: 100%;
-		height: 1.5px;
-		background: rgb(var(--ink));
-		transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 	}
-	.strip-icon::after {
-		transform: rotate(90deg);
+	[data-auto] .cap-boton[aria-pressed="true"] .cap-progreso {
+		animation: cap-llenar var(--espera, 5s) linear forwards;
 	}
-	.strip[data-active="true"] .strip-icon::after {
-		transform: rotate(0deg);
+	@keyframes cap-llenar {
+		from {
+			width: 0;
+		}
+		to {
+			width: 100%;
+		}
+	}
+	.cap-detalle {
+		padding: 0.9rem 0 1.25rem;
+		max-width: 46ch;
 	}
 
-	.strip-body {
-		max-height: 0;
-		overflow: hidden;
-		opacity: 0;
-		transition:
-			max-height 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
-			opacity 0.3s;
-	}
-	.strip[data-active="true"] .strip-body {
-		max-height: 24rem;
-		opacity: 1;
-	}
-	.strip-inner {
+	/* Muro de proyectos: crece hacia abajo con cada proyecto nuevo. */
+	.cap-muro {
 		display: grid;
-		gap: 1.25rem;
-		padding: 0 0.5rem 1.75rem calc(2.5rem + 1.25rem);
+		grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+		gap: 1rem;
+	}
+	@media (min-width: 1024px) {
+		.cap-muro-wrap {
+			position: sticky;
+			top: 6rem;
+		}
+	}
+	.cap-ficha {
+		opacity: 0.32;
+		filter: grayscale(1);
+		transform: scale(0.97);
+		transition:
+			opacity 0.35s ease,
+			filter 0.35s ease,
+			transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.cap-ficha[data-on] {
+		opacity: 1;
+		filter: none;
+		transform: none;
+	}
+	.cap-ficha-link {
+		display: block;
+		overflow: hidden;
+		border: 1px solid rgb(var(--line));
+		border-radius: var(--radius-lg);
+		background: rgb(var(--paper));
+		transition: border-color 0.25s ease;
+	}
+	.cap-ficha[data-on] .cap-ficha-link {
+		border-color: rgb(var(--ink) / 0.55);
+	}
+	.cap-ficha-link:hover {
+		border-color: rgb(var(--accent-ink));
+	}
+	.cap-ficha-link:focus-visible {
+		outline: 2px solid rgb(var(--accent-ink));
+		outline-offset: 2px;
+	}
+	.cap-ficha-img {
+		display: block;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border-bottom: 1px solid rgb(var(--line));
+		background: rgb(var(--surface));
+	}
+	.cap-ficha-vacia {
+		display: grid;
+		height: 100%;
+		place-items: center;
+		font-size: 3rem;
+		color: rgb(var(--ink-muted));
+	}
+	.cap-ficha-pie {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		padding: 0.6rem 0.8rem;
+		font-size: 0.9375rem;
+		font-weight: 500;
+		color: rgb(var(--ink));
+	}
+	.cap-ficha-flecha {
+		color: rgb(var(--ink-muted));
+		transition: transform 0.25s ease;
+	}
+	.cap-ficha-link:hover .cap-ficha-flecha {
+		transform: translateX(3px);
+		color: rgb(var(--accent-ink));
 	}
 
-	@media (min-width: 768px) {
-		.strip-head {
-			grid-template-columns: 4rem 1fr 1.5rem;
-			padding: 1.5rem 0.75rem;
-		}
-		.strip-inner {
-			grid-template-columns: 1.1fr 1fr;
-			gap: 2.5rem;
-			align-items: start;
-			padding: 0 0.75rem 2rem calc(4rem + 1.5rem);
-		}
-	}
+	/* Móvil: capacidades en una fila deslizable, y debajo solo los proyectos que encajan. */
 	@media (max-width: 767px) {
-		.strip-inner {
-			padding-left: 0.5rem;
+		.cap-lista {
+			display: flex;
+			gap: 0.5rem;
+			overflow-x: auto;
+			scrollbar-width: none;
+			margin-inline: -1rem;
+			padding-inline: 1rem;
 		}
-	}
-
-	/* Cierre instantáneo de la franja anterior en pantallas táctiles (persiana.ts). */
-	.strip[data-instant] .strip-body {
-		transition: none !important;
+		.cap-lista > li {
+			flex: none;
+		}
+		.cap-boton {
+			border: 1px solid rgb(var(--line));
+			border-radius: 999px;
+			padding: 0.45rem 0.95rem;
+		}
+		.cap-titulo {
+			font-family: inherit;
+			font-size: 0.9375rem;
+			white-space: nowrap;
+		}
+		.cap-boton[aria-pressed="true"] {
+			border-color: rgb(var(--ink));
+			background: rgb(var(--ink));
+		}
+		.cap-boton[aria-pressed="true"] .cap-titulo,
+		.cap-boton[aria-pressed="true"] .cap-cuenta {
+			color: rgb(var(--paper));
+		}
+		.cap-progreso,
+		.cap-detalle {
+			display: none;
+		}
+		.cap-ficha:not([data-on]) {
+			display: none;
+		}
+		.cap-muro {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.75rem;
+		}
+		.cap-detalle-movil {
+			margin-bottom: 1.25rem;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.strip,
-		.strip-body,
-		.strip-label,
-		.strip-icon::before,
-		.strip-icon::after {
-			transition: none !important;
+		.cap-ficha,
+		.cap-titulo,
+		.cap-ficha-flecha {
+			transition: none;
+		}
+		[data-auto] .cap-boton[aria-pressed="true"] .cap-progreso {
+			animation: none;
 		}
 	}
 </style>

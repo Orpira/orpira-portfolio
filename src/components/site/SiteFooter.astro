@@ -19,13 +19,15 @@ const channels = [
 ---
 
 <footer>
-	<div class="container-site border-t border-line py-20 md:py-24">
+	{/* La línea superior va dentro de los márgenes del contenido, como en las secciones. */}
+	<div class="container-site">
+	<div class="border-t border-line py-20 md:py-24">
 		{/* Portada y casos ya terminan con su propia llamada: no se repite. */}
 		{showCta && (
 		<>
 		<div class="grid gap-10 md:grid-cols-12 md:items-end">
 			<p class="font-heading text-[clamp(2.1rem,1.5rem+2.6vw,3.5rem)] leading-[1.04] tracking-[-0.015em] text-ink md:col-span-8">
-				¿Te interesa algo de <span class="t-accent">lo que has visto</span>?
+				¿Te interesa algo de lo que has visto?
 			</p>
 			<div class="md:col-span-4 md:justify-self-end">
 				<Button href={link("#contacto")} size="lg" arrow>Escríbeme</Button>
@@ -83,5 +85,6 @@ const channels = [
 			<p>© {year} Orlando Pineda Raad</p>
 			<a class="link-underline hover:text-ink" href="/privacidad">Política de privacidad</a>
 		</div>
+	</div>
 	</div>
 </footer>

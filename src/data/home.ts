@@ -55,7 +55,8 @@ const P = {
 	prl: { label: "PRL Master", href: "/casos/prl-master" },
 	webwiz: { label: "WebWiz Quiz", href: "/casos/webwiz" },
 	balance: { label: "Private Balance", href: "/casos/private-balance" },
-	domino: { label: "Dominó 3D", href: "https://domino-3d.orpira.es/" },
+	// El dominó vive dentro de la suite de juegos: la prueba lleva a su caso.
+	domino: { label: "Dominó 3D", href: "/casos/juegos" },
 	delicias: { label: "Las Delicias", href: "/casos/las-delicias" },
 	inout: { label: "Inout", href: "/casos/inout" },
 };
@@ -124,7 +125,7 @@ export const steps: Step[] = [
 ];
 
 export const about = {
-	title: "IT, producto y formación <em class='t-accent'>en la misma persona.</em>",
+	title: "IT, producto y formación en la misma persona.",
 	paragraphs: [
 		"Soy Orlando Pineda Raad. He pasado más de 15 años gestionando el departamento de TI de una empresa de logística: soporte técnico avanzado y formación a usuarios internos y externos. Los últimos años los he dedicado a construir el software que me habría gustado tener.",
 		"PRL Master nació así: en el curso de PRL de 30 horas, convertí el examen en Word en la app de tests que usamos los compañeros del curso.",
@@ -196,7 +197,7 @@ export const labProjects: LabProject[] = [
 ];
 
 export const contact = {
-	title: "¿Te interesa algo de <em class='t-accent'>lo que has visto?</em>",
+	title: "¿Te interesa algo de lo que has visto?",
 	intro:
 		"Escríbeme si quieres comentar un proyecto, una idea o cualquier cosa de las que hay aquí.",
 	whatsapp: "https://wa.me/34643684541",
