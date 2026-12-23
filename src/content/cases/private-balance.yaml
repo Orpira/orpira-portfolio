@@ -7,6 +7,9 @@ summary: >-
   Finanzas personales con privacidad por diseño: los datos se quedan en el dispositivo.
   Web, PWA y app Android con bloqueo por PIN.
 ogLine: Finanzas privadas, con los datos en el dispositivo.
+seoTitle: 'Private Balance: app de finanzas personales privada'
+published: '2026-10-28'
+updated: '2026-11-25'
 seoDescription: >-
   Caso de estudio de Private Balance: app de finanzas local-first para web, PWA y Android.
   Problema, decisiones de arquitectura, Copiloto con IA y stack.
@@ -136,6 +139,7 @@ demoVideo:
   src: /videos/private-balance-demo.mp4
   poster: /videos/private-balance-demo-poster.webp
   duration: '1:19'
+  uploaded: '2026-11-25'
   intro: 'Recorrido de 1:19 por Private Balance con datos ficticios: inicio, movimientos, agenda, Copiloto y la
     versión Android.'
   chapters:

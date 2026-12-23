@@ -1,6 +1,6 @@
 /**
  * Datos estructurados (JSON-LD) de schema.org.
- * Portada: Person + ProfessionalService + WebSite. Casos: Article + BreadcrumbList.
+ * Portada: WebSite + ProfilePage + Person + ItemList. Casos: Article + VideoObject + BreadcrumbList.
  * Solo datos públicos y verificables; sin teléfono ni email.
  */
 export const SITE_URL = "https://orpira.es";
@@ -17,7 +17,7 @@ export const person = {
 	"@type": "Person",
 	"@id": personId,
 	name: "Orlando Pineda Raad",
-	alternateName: "OrPiRa",
+	alternateName: ["OrPiRa", "Orlando Pineda"],
 	url: SITE_URL,
 	image: `${SITE_URL}/og/portada.jpg`,
 	jobTitle: "Desarrollador de producto Full Stack",
@@ -43,7 +43,7 @@ export const person = {
 	sameAs,
 };
 
-export const homeJsonLd = {
+export const homeJsonLd = (cases: { slug: string; title: string }[]) => ({
 	"@context": "https://schema.org",
 	"@graph": [
 		{
@@ -54,9 +54,27 @@ export const homeJsonLd = {
 			inLanguage: "es-ES",
 			publisher: { "@id": personId },
 		},
+		{
+			"@type": "ProfilePage",
+			"@id": `${SITE_URL}/#perfil`,
+			url: SITE_URL,
+			inLanguage: "es-ES",
+			isPartOf: { "@id": websiteId },
+			mainEntity: { "@id": personId },
+		},
 		person,
+		{
+			"@type": "ItemList",
+			name: "Proyectos de OrPiRa",
+			itemListElement: cases.map((c, i) => ({
+				"@type": "ListItem",
+				position: i + 1,
+				name: c.title,
+				url: `${SITE_URL}/casos/${c.slug}`,
+			})),
+		},
 	],
-};
+});
 
 interface CaseLd {
 	slug: string;
@@ -66,7 +84,16 @@ interface CaseLd {
 	tags: string[];
 	platform: string;
 	demoUrl?: string;
+	published: string;
+	updated: string;
+	video?: { src: string; poster: string; duration: string; uploaded: string; description: string };
 }
+
+/** "1:19" → "PT1M19S" (formato de duración de schema.org). */
+const isoDuration = (mmss: string) => {
+	const [m, s] = mmss.split(":").map(Number);
+	return `PT${m}M${s}S`;
+};
 
 export const caseJsonLd = (c: CaseLd) => {
 	const url = `${SITE_URL}/casos/${c.slug}`;
@@ -84,6 +111,8 @@ export const caseJsonLd = (c: CaseLd) => {
 				inLanguage: "es-ES",
 				author: { "@type": "Person", "@id": personId, name: "Orlando Pineda Raad", url: SITE_URL },
 				publisher: { "@type": "Person", "@id": personId, name: "Orlando Pineda Raad" },
+				datePublished: c.published,
+				dateModified: c.updated,
 				keywords: c.tags.join(", "),
 				about: {
 					"@type": "SoftwareApplication",
@@ -93,6 +122,21 @@ export const caseJsonLd = (c: CaseLd) => {
 					...(c.demoUrl ? { url: c.demoUrl } : {}),
 				},
 			},
+			...(c.video
+				? [
+						{
+							"@type": "VideoObject",
+							"@id": `${url}#video`,
+							name: `Demostración de ${c.title}`,
+							description: c.video.description,
+							thumbnailUrl: `${SITE_URL}${c.video.poster}`,
+							contentUrl: `${SITE_URL}${c.video.src}`,
+							uploadDate: `${c.video.uploaded}T00:00:00+01:00`,
+							duration: isoDuration(c.video.duration),
+							inLanguage: "es-ES",
+						},
+					]
+				: []),
 			{
 				"@type": "BreadcrumbList",
 				itemListElement: [

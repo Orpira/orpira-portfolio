@@ -45,6 +45,16 @@ const showInoutDemo = entry.id === "inout";
 // El enlace principal a la app se protege con DemoGuard: si la demo no responde, lleva al vídeo.
 const hasVideo = showInoutDemo || Boolean(c.demoVideo);
 const demoAttrs = hasVideo ? { "data-demo": entry.id, "data-demo-video": showInoutDemo ? "demo-inout" : "demo", "data-demo-title": c.title } : {};
+// Datos del vídeo para buscadores. El de Inout vive en InoutDemo.astro, no en el YAML.
+const video = showInoutDemo
+	? {
+			src: "/videos/inout-demo.mp4",
+			poster: "/videos/inout-demo-poster.webp",
+			duration: "1:19",
+			uploaded: "2026-11-18",
+			description: "Recorrido de 1:19 por Inout: del fichaje en la tablet de la bodega a la liquidación que recibe nómina.",
+		}
+	: c.demoVideo && { ...c.demoVideo, description: c.demoVideo.intro };
 // image() de la colección y <Image> difieren solo en `format` opcional (tipado de Astro 7).
 const asImage = (img: unknown) => img as ImageMetadata;
 
@@ -58,7 +68,7 @@ const idx = () => String(++n).padStart(2, "0");
 ---
 
 <SiteLayout
-	title={`${c.title} · Proyecto | OrPiRa`}
+	title={`${c.seoTitle} | OrPiRa`}
 	description={c.seoDescription}
 	type="article"
 	footerCta={false}
@@ -72,6 +82,9 @@ const idx = () => String(++n).padStart(2, "0");
 		tags: c.tags,
 		platform: c.platform,
 		demoUrl: c.links[0]?.href,
+		published: c.published,
+		updated: c.updated,
+		video,
 	})}
 >
 	<article>

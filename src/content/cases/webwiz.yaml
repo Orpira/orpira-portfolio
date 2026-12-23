@@ -8,6 +8,9 @@ summary: >-
   Práctica de desarrollo web con quizzes con confianza, retos con tests en vivo,
   incidencias reales, revisión de código generado por IA y repaso espaciado.
 ogLine: No memorices respuestas. Entrena el trabajo de un dev.
+seoTitle: 'WebWiz: quizzes y retos de programación web'
+published: '2026-10-30'
+updated: '2026-11-25'
 seoDescription: >-
   Caso de estudio de WebWiz: plataforma de práctica para desarrolladores con quizzes,
   retos con tests, incidencias, revisión de código de IA y laboratorios de SQL y Git.
@@ -141,6 +144,7 @@ demoVideo:
   src: /videos/webwiz-demo.mp4
   poster: /videos/webwiz-demo-poster.webp
   duration: '1:19'
+  uploaded: '2026-11-25'
   intro: 'Recorrido de 1:19 por WebWiz con una cuenta de demostración: quizzes con confianza, una incidencia real,
     revisión de código de IA y SQL en el navegador.'
   chapters:

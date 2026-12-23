@@ -10,6 +10,9 @@ summary: >-
   WMS multi-cliente (3PL): recepción, ubicación, picking, conteos, devoluciones y zona
   franca, con la app de bodega en el móvil y sin red.
 ogLine: El kardex manda, también sin conexión.
+seoTitle: 'WMS para almacenes 3PL con app sin conexión'
+published: '2026-11-24'
+updated: '2026-11-25'
 seoDescription: >-
   Caso de estudio del WMS OrPiRa: almacén multi-cliente con app de bodega sin conexión,
   kardex inmutable, zona franca en Colombia y España y lectura de documentos con IA.
@@ -151,6 +154,7 @@ demoVideo:
   src: /videos/wms-demo.mp4
   poster: /videos/wms-demo-poster.webp
   duration: '1:19'
+  uploaded: '2026-11-25'
   intro: 'Recorrido de 1:19 por el WMS con los datos de la demo: panel, embarques, pedidos, la app de bodega, el
     kardex y la aduana.'
   chapters:

@@ -10,6 +10,9 @@ summary: >-
   App de pedidos y atención en el local: carta online, QR seguro por mesa, seguimiento en
   directo, barra, cocina, cuentas, cierre diario y avisos a n8n.
 ogLine: Del QR de la mesa a la cocina, en directo.
+seoTitle: 'Las Delicias: app de pedidos con QR para panadería'
+published: '2026-11-05'
+updated: '2026-11-25'
 seoDescription: >-
   Caso de estudio de Las Delicias: pedidos desde la mesa con QR, encargos para recoger,
   barra y cocina en tiempo real, cierre diario y automatizaciones con n8n.
@@ -151,6 +154,7 @@ demoVideo:
   src: /videos/las-delicias-demo.mp4
   poster: /videos/las-delicias-demo-poster.webp
   duration: '1:19'
+  uploaded: '2026-11-25'
   intro: 'Recorrido de 1:19 por Las Delicias con datos de demostración: de la web y la carta al seguimiento del
     pedido, la barra y la cocina.'
   chapters:

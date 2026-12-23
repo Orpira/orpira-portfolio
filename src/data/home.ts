@@ -14,9 +14,9 @@ export const publishable = <T extends { value: string | null }>(items: T[]) =>
 	isProduction ? items.filter((item) => item.value !== null) : items;
 
 export const seo = {
-	title: "OrPiRa · Orlando Pineda Raad, apps web de la idea al despliegue | Bilbao",
+	title: "Desarrollador de apps web a medida en Bilbao | OrPiRa",
 	description:
-		"Portfolio de Orlando Pineda Raad: apps web, PWA y Android, tiempo real, 3D e IA aplicada. Proyectos propios en producción, de la idea al despliegue. Bilbao.",
+		"Orlando Pineda Raad (OrPiRa), desarrollador en Bilbao: apps web a medida, PWA y Android, herramientas internas e IA aplicada, de la idea al despliegue.",
 };
 
 export const hero = {
