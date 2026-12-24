@@ -12,6 +12,7 @@ type Check =
 	| { kind: "supabase"; urlEnv: string; keyEnv: string; table: string };
 
 export const DEMO_CHECKS: Record<string, Check> = {
+	"colombia-conecta": { kind: "http", url: "https://colombiaconecta57.es/" },
 	inout: { kind: "http", url: "https://inout.orpira.es/api/salud" },
 	"las-delicias": { kind: "http", url: "https://api-delicias.orpira.es/health" },
 	wms: { kind: "http", url: "https://wms.orpira.es/api/salud" },

@@ -1,10 +1,11 @@
 ---
 /**
- * Proyectos en persiana vertical.
- * - Escritorio: franjas verticales en una fila de altura fija. La activa se
- *   abre a lo ancho con la captura, el estado, el resumen, el stack y el
- *   enlace al proyecto; el resto muestra número y título en vertical.
- * - Móvil: la misma persiana apilada (acordeón), una abierta cada vez.
+ * Proyectos en baraja.
+ * - Escritorio: cada proyecto es una lámina fija (sticky) a todo el ancho del
+ *   contenido. Al bajar, la siguiente se desliza por encima y la anterior se
+ *   aleja un poco y se oscurece, dejando ver su borde superior como una pila.
+ *   Escala con más proyectos: cada uno añade una lámina, nunca columnas.
+ * - Móvil y movimiento reducido: las mismas láminas, una debajo de otra.
  */
 import { getCollection } from "astro:content";
 import { Image } from "astro:assets";
@@ -14,6 +15,8 @@ import Tag from "../ui/Tag.astro";
 
 // Los casos salen de la colección (src/content/cases): una sola fuente de verdad.
 const cases = (await getCollection("cases", (e) => e.data.section === "produccion")).sort((a, b) => a.data.order - b.data.order);
+
+const host = (href?: string) => (href ? new URL(href).host.replace(/^www\./, "") : null);
 ---
 
 <Section
@@ -21,231 +24,327 @@ const cases = (await getCollection("cases", (e) => e.data.section === "produccio
 	index="01"
 	eyebrow="Proyectos"
 	title="Producto propio, en producción."
-	intro="Tres proyectos que muestran cómo construyo. Abre cada franja para ver el proyecto."
+	intro="Apps que usa gente real. Cada una, con su caso: el problema, las decisiones y lo que se puede medir."
 >
-	<div class="persiana-v" data-persiana data-hover data-anchor>
+	<ol class="baraja" data-baraja style={`--total:${cases.length}`}>
 		{
 			cases.map((entry, i) => {
 				const c = entry.data;
-				const headId = `case-head-${i}`;
-				const bodyId = `case-body-${i}`;
-				const active = i === 0;
+				const proofs = c.results.filter((r) => r.value !== null).slice(0, 2);
+				const site = host(c.links[0]?.href);
 				return (
-					<article class="strip" data-strip data-active={active ? "true" : "false"}>
-						<h3 class="strip-h3">
-							<button
-								type="button"
-								id={headId}
-								class="strip-head"
-								aria-expanded={active ? "true" : "false"}
-								aria-controls={bodyId}
-								data-strip-head
-							>
-								<span class="strip-label font-heading">{c.title}</span>
-							</button>
-						</h3>
-						<div id={bodyId} class="strip-body" role="region" aria-labelledby={headId} inert={!active}>
-							{c.cover && (
-								<a href={`/casos/${entry.id}`} class="strip-media block overflow-hidden rounded-ds-md border border-line bg-surface" tabindex="-1" aria-hidden="true">
-									<Image
-										src={c.cover as ImageMetadata}
-										alt=""
-										widths={[480, 800, 1100]}
-										sizes="(min-width: 768px) 46vw, 100vw"
-										loading="lazy"
-										class="h-full w-full object-cover object-top"
-									/>
-								</a>
-							)}
-							<div class="strip-text">
+					<li class="lamina-wrap" style={`--i:${i}`}>
+						<article class="lamina" data-lamina aria-labelledby={`caso-${entry.id}`}>
+							<div class="lamina-texto">
 								<div class="flex flex-wrap items-center gap-3">
 									<Tag variant="status" status={c.status}>{c.statusLabel}</Tag>
-									<span class="t-data text-ink-muted">{c.role.split(" · ").slice(0, 3).join(" · ")}</span>
+									<span class="t-data text-ink-muted">{c.platform}</span>
 								</div>
-								<p class="strip-title font-heading text-ink">{c.title}</p>
-								<p class="mt-3 max-w-[52ch] text-ink-soft">{c.summary}</p>
-								<div class="mt-5 flex flex-wrap items-center justify-between gap-4">
+
+								<h3 id={`caso-${entry.id}`} class="lamina-titulo font-heading text-ink">
+									<a href={`/casos/${entry.id}`} class="lamina-enlace">{c.title}</a>
+								</h3>
+								<p class="lamina-resumen text-ink-soft">{c.headline}</p>
+
+								{proofs.length > 0 && (
+									<dl class="lamina-cifras">
+										{proofs.map((r) => (
+											<div>
+												<dt class="t-data text-ink-muted">{r.label}</dt>
+												<dd class="font-heading text-ink">{r.value}</dd>
+											</div>
+										))}
+									</dl>
+								)}
+
+								<div class="lamina-pie">
 									<p class="t-data text-ink-muted">{c.tags.join(" · ")}</p>
-									<a href={`/casos/${entry.id}`} class="t-data link-underline text-ink hover:text-accent-ink">
-										Ver proyecto <span aria-hidden="true">→</span>
-									</a>
+									<span class="lamina-cta t-data" aria-hidden="true">
+										Ver el caso
+									</span>
 								</div>
 							</div>
-						</div>
-					</article>
+
+							{c.cover && (
+								<figure class="lamina-ventana" aria-hidden="true">
+									<div class="ventana-barra">
+										<span class="ventana-puntos"><i></i><i></i><i></i></span>
+										{site && <span class="ventana-url t-data">{site}</span>}
+									</div>
+									<div class="ventana-pantalla">
+										<Image
+											src={c.cover as ImageMetadata}
+											alt=""
+											widths={[480, 800, 1100]}
+											sizes="(min-width: 1024px) 40vw, 100vw"
+											loading="lazy"
+											class="h-full w-full object-cover object-top"
+										/>
+									</div>
+								</figure>
+							)}
+						</article>
+					</li>
 				);
 			})
 		}
-	</div>
+	</ol>
 </Section>
 
 <script>
-	import "../../scripts/persiana";
+	/**
+	 * Profundidad de la baraja: para cada lámina, cuánto la cubre la siguiente
+	 * (0 = libre, 1 = cubierta). Se publica en --cubierta y el CSS la aleja y la
+	 * oscurece. Solo en escritorio y sin movimiento reducido.
+	 */
+	const baraja = document.querySelector<HTMLElement>("[data-baraja]");
+	const laminas = baraja ? [...baraja.querySelectorAll<HTMLElement>("[data-lamina]")] : [];
+	const escritorio = matchMedia("(min-width: 1024px)");
+	const quieto = matchMedia("(prefers-reduced-motion: reduce)");
+	let pendiente = false;
+
+	function medir() {
+		pendiente = false;
+		const activo = escritorio.matches && !quieto.matches;
+		laminas.forEach((lamina, i) => {
+			const siguiente = laminas[i + 1];
+			if (!activo || !siguiente) {
+				lamina.style.removeProperty("--cubierta");
+				return;
+			}
+			const a = lamina.getBoundingClientRect();
+			const b = siguiente.getBoundingClientRect();
+			const p = Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height));
+			lamina.style.setProperty("--cubierta", p.toFixed(3));
+		});
+	}
+	function pedir() {
+		if (!pendiente) {
+			pendiente = true;
+			requestAnimationFrame(medir);
+		}
+	}
+	if (laminas.length) {
+		addEventListener("scroll", pedir, { passive: true });
+		addEventListener("resize", pedir);
+		escritorio.addEventListener("change", pedir);
+		quieto.addEventListener("change", pedir);
+		medir();
+	}
 </script>
 
 <style>
-	.persiana-v {
-		/* El scroll lo corrige persiana.ts; que el navegador no lo haga por su cuenta. */
-		overflow-anchor: none;
+	.baraja {
+		display: grid;
+		gap: 1.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.lamina {
+		position: relative;
+		display: grid;
+		gap: 1.75rem;
+		padding: 1.5rem;
+		border: 1px solid rgb(var(--line));
+		border-radius: var(--radius-lg);
+		background: rgb(var(--paper));
+		transition: border-color 0.3s;
+	}
+	.lamina:hover {
+		border-color: rgb(var(--ink) / 0.45);
+	}
+	.lamina:focus-within {
+		outline: 2px solid rgb(var(--accent-ink));
+		outline-offset: 3px;
+	}
+
+	.lamina-texto {
 		display: flex;
 		flex-direction: column;
-		border-top: 1px solid rgb(var(--ink));
-		border-bottom: 1px solid rgb(var(--ink));
+		min-width: 0;
 	}
-
-	.strip {
-		position: relative;
-		border-top: 1px solid rgb(var(--line));
-		transition: background-color 0.4s;
-	}
-	.strip:first-child {
-		border-top: 0;
-	}
-	.strip[data-active="true"] {
-		background: rgb(var(--accent) / 0.08);
-	}
-	.strip-h3 {
-		margin: 0;
-	}
-	.strip-head {
-		display: flex;
-		width: 100%;
-		align-items: baseline;
-		gap: 1rem;
-		padding: 1.25rem 0.25rem;
-		text-align: left;
-		cursor: pointer;
-	}
-	.strip-head:focus-visible {
-		outline: 2px solid rgb(var(--accent-ink));
-		outline-offset: -2px;
-	}
-	.strip-label {
-		font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem);
-		line-height: 1.05;
-		color: rgb(var(--ink));
-	}
-
-	/* Móvil: acordeón. */
-	.strip-body {
-		max-height: 0;
-		overflow: hidden;
-		padding: 0 0.25rem;
-		opacity: 0;
-		transition:
-			max-height 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
-			opacity 0.3s,
-			padding 0.55s;
-	}
-	.strip[data-active="true"] .strip-body {
-		max-height: 48rem;
-		opacity: 1;
-		padding-bottom: 1.75rem;
-	}
-	.strip-media {
-		aspect-ratio: 16 / 10;
-	}
-	.strip-text {
+	.lamina-titulo {
 		margin-top: 1.25rem;
+		font-size: clamp(2.2rem, 1.4rem + 3vw, 4.25rem);
+		line-height: 0.95;
+		letter-spacing: -0.02em;
 	}
-	.strip-title {
-		display: none;
+	/* Toda la lámina es clicable a través del enlace del título. */
+	.lamina-enlace {
+		outline: none;
+	}
+	.lamina-enlace::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		z-index: 1;
+	}
+	.lamina-resumen {
+		margin-top: 1rem;
+		max-width: 46ch;
+		font-size: 1.05rem;
+		line-height: 1.6;
 	}
 
-	/* Escritorio: persiana vertical de altura fija. */
-	@media (min-width: 768px) {
-		.persiana-v {
-			flex-direction: row;
-			height: 38rem;
-			/* La franja abierta ocupa 7/10 del ancho: el panel se dimensiona con eso
-			   desde el principio para que el texto no se reacomode durante la animación. */
-			container-type: inline-size;
-		}
-		.strip {
-			flex: 1 1 0;
-			min-width: 0;
-			overflow: hidden;
-			border-top: 0;
-			border-left: 1px solid rgb(var(--line));
-			transition:
-				flex-grow 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
-				background-color 0.4s;
-		}
-		.strip:first-child {
-			border-left: 0;
-		}
-		.strip[data-active="true"] {
-			flex-grow: 7;
-		}
+	.lamina-cifras {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+		margin: 1.75rem 0 0;
+		padding-top: 1.25rem;
+		border-top: 1px solid rgb(var(--line));
+	}
+	.lamina-cifras div {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+	}
+	.lamina-cifras dd {
+		order: -1;
+		margin: 0;
+		font-size: clamp(1.9rem, 1.5rem + 1.2vw, 2.6rem);
+		line-height: 1;
+	}
+	.lamina-cifras dt {
+		max-width: 26ch;
+	}
 
-		.strip-head {
+	.lamina-pie {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
+		margin-top: auto;
+		padding-top: 1.75rem;
+	}
+	.lamina-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.6rem 1rem;
+		border-radius: 999px;
+		background: rgb(var(--ink));
+		color: rgb(var(--paper));
+		white-space: nowrap;
+		transition: background-color 0.3s;
+	}
+	.lamina:hover .lamina-cta,
+	.lamina:focus-within .lamina-cta {
+		background: rgb(var(--accent-ink));
+	}
+
+	/* La captura, dentro de una ventana de navegador con el dominio real. */
+	.lamina-ventana {
+		margin: 0;
+		overflow: hidden;
+		border: 1px solid rgb(var(--line));
+		border-radius: var(--radius-md, 0.75rem);
+		background: rgb(var(--surface));
+	}
+	.ventana-barra {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.55rem 0.8rem;
+		border-bottom: 1px solid rgb(var(--line));
+	}
+	.ventana-puntos {
+		display: flex;
+		gap: 0.3rem;
+	}
+	.ventana-puntos i {
+		width: 0.5rem;
+		height: 0.5rem;
+		border-radius: 50%;
+		background: rgb(var(--ink) / 0.18);
+	}
+	.ventana-url {
+		flex: 1;
+		overflow: hidden;
+		padding: 0.15rem 0.6rem;
+		border-radius: 999px;
+		background: rgb(var(--paper));
+		color: rgb(var(--ink) / 0.6);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.ventana-pantalla {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+	}
+	.ventana-pantalla :global(img) {
+		transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.lamina:hover .ventana-pantalla :global(img) {
+		transform: scale(1.025);
+	}
+
+	/* Móvil: primero la captura, luego el texto. */
+	@media (max-width: 1023px) {
+		.lamina-ventana {
+			order: -1;
+		}
+	}
+
+	/* Escritorio: la baraja. */
+	@media (min-width: 1024px) {
+		.baraja {
+			gap: 0;
+			/* Espacio para que la última lámina se vea entera antes de soltar la pila. */
+			padding-bottom: 4rem;
+		}
+		.lamina-wrap {
+			position: sticky;
+			/* Cada lámina se detiene un poco más abajo: los bordes quedan apilados. */
+			top: calc(6rem + var(--i) * 0.85rem);
+			padding-bottom: 2.5rem;
+		}
+		.lamina-wrap:last-child {
+			padding-bottom: 0;
+		}
+		.lamina {
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			align-items: stretch;
+			gap: 3rem;
+			min-height: min(34rem, calc(100vh - 9rem));
+			padding: 2.5rem;
+			transform-origin: 50% 0;
+			transform: scale(calc(1 - var(--cubierta, 0) * 0.05));
+			box-shadow: 0 -1px 0 rgb(var(--paper));
+		}
+		/* Velo que oscurece la lámina a medida que la tapa la siguiente. */
+		.lamina::before {
+			content: "";
 			position: absolute;
 			inset: 0;
-			flex-direction: column;
-			justify-content: flex-end;
-			align-items: flex-start;
-			padding: 1.5rem 1.25rem;
-		}
-		.strip-label {
-			writing-mode: vertical-rl;
-			transform: rotate(180deg);
-			white-space: nowrap;
-			transition: opacity 0.25s;
-		}
-		.strip[data-active="true"] .strip-head {
+			border-radius: inherit;
+			background: rgb(0 0 0);
+			opacity: calc(var(--cubierta, 0) * 0.35);
 			pointer-events: none;
+			z-index: 2;
 		}
-		.strip[data-active="true"] .strip-label {
-			opacity: 0;
+		.lamina-ventana {
+			align-self: center;
 		}
-
-		.strip-body {
-			position: absolute;
-			inset: 0;
-			display: flex;
-			flex-direction: column;
-			width: calc(70cqw - 2px);
-			max-height: none;
-			padding: 3.5rem 1.75rem 1.75rem 1.25rem;
-			opacity: 0;
-			transform: translateY(0.75rem);
-			transition:
-				opacity 0.3s,
-				transform 0.4s;
-		}
-		.strip[data-active="true"] .strip-body {
-			max-height: none;
-			padding-bottom: 1.75rem;
-			opacity: 1;
-			transform: none;
-			transition:
-				opacity 0.4s 0.2s,
-				transform 0.5s 0.2s;
-		}
-		.strip-media {
-			flex: 1 1 auto;
-			min-height: 0;
-			aspect-ratio: auto;
-		}
-		.strip-title {
-			display: block;
-			margin-top: 0.75rem;
-			font-size: clamp(2.2rem, 1.5rem + 2.2vw, 3.4rem);
-			line-height: 0.98;
-			letter-spacing: -0.015em;
-		}
-	}
-
-	/* Cierre instantáneo de la franja anterior en pantallas táctiles (persiana.ts). */
-	.strip[data-instant] .strip-body {
-		transition: none !important;
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.strip,
-		.strip-body,
-		.strip-label {
+		.lamina,
+		.ventana-pantalla :global(img) {
 			transition: none !important;
+		}
+		.lamina:hover .ventana-pantalla :global(img) {
+			transform: none;
+		}
+	}
+	@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+		.lamina-wrap {
+			position: static;
+			padding-bottom: 1.5rem;
 		}
 	}
 </style>
