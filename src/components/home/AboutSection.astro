@@ -9,12 +9,12 @@ import { about } from "../../data/home";
 <Section id="sobre-mi" index="05" eyebrow="Sobre mí" title={about.title}>
 	<div class="grid gap-10 md:grid-cols-12 md:gap-12">
 		<div class="md:col-span-4 md:col-start-1">
-			{/* Retrato recortado (fondo transparente) de cuerpo entero sobre un panel que funciona
+			{/* Retrato de medio cuerpo (fondo transparente) sobre un panel que funciona
 			    en claro y en oscuro: el traje negro no se pierde contra el fondo de la página. */}
 			<div class="retrato">
 				<Image
 					src={portrait}
-					alt="Orlando Pineda Raad caminando y sonriendo, con traje negro, gafas y zapatillas blancas"
+					alt="Orlando Pineda Raad sonriendo, con gafas, americana y polo negros"
 					widths={[300, 460, 640]}
 					sizes="(min-width: 768px) 24vw, 70vw"
 					format="avif"
@@ -53,15 +53,11 @@ import { about } from "../../data/home";
 		background: linear-gradient(to bottom, rgb(var(--surface)), rgb(var(--accent) / 0.12));
 		padding: 1.75rem 1rem 0;
 	}
+	/* De la cabeza a la cintura: la foto se apoya en el borde inferior del panel. */
 	.retrato-img {
 		display: block;
-		width: auto;
-		max-width: 100%;
-		max-height: 34rem;
-	}
-	@media (max-width: 767px) {
-		.retrato-img {
-			max-height: 26rem;
-		}
+		width: 100%;
+		max-width: 24rem;
+		height: auto;
 	}
 </style>
