@@ -1,0 +1,153 @@
+# Redactado solo con hechos conocidos. Lo que falta está en `pending` o en valores null.
+# Repo Orpira/colombia-conecta: producción en colombiaconecta57.es (Hetzner), pruebas en colombia.orpira.es.
+title: Colombia Conecta57
+order: 0
+section: produccion
+headline: >-
+  La información oficial que necesita un colombiano al llegar a Bizkaia, reunida en una
+  sola fuente de consulta, y una red de apoyo mutuo para preguntar a quien ya pasó por lo
+  mismo.
+summary: >-
+  Guía de trámites con enlaces a las fuentes oficiales, ayuda mutua «Yo necesito / Yo
+  puedo», oportunidades de empleo, negocios y eventos para colombianos en Bizkaia.
+ogLine: La información oficial para migrantes, en una sola fuente.
+seoTitle: 'Colombia Conecta57: red de apoyo para colombianos'
+published: '2026-12-24'
+updated: '2026-12-24'
+seoDescription: >-
+  Caso de estudio de Colombia Conecta57: guía de trámites con fuentes oficiales, ayuda
+  mutua, empleo, negocios y eventos para colombianos en Bilbao y Bizkaia.
+role: Producto · Full Stack · Infraestructura
+platform: Web (PWA)
+status: live
+statusLabel: En producción
+tags: [React, TypeScript, Supabase, PostgreSQL, Docker]
+links:
+  - label: Abrir Colombia Conecta57
+    href: https://colombiaconecta57.es/
+
+cover: ../../assets/images/colombia-conecta/portada.webp
+coverAlt: Portada de Colombia Conecta57 con el lema «Llegar acompañado. Crecer conectado. Avanzar juntos.» y el panel «Yo necesito / Yo puedo»
+
+problem:
+  title: La información existe, pero está dispersa.
+  paragraphs:
+    - >-
+      Al llegar a Bizkaia, un migrante necesita empadronarse, sacar la tarjeta sanitaria,
+      entender los trámites de extranjería u homologar sus estudios. Toda esa información
+      está publicada en internet, pero repartida entre ayuntamientos, ministerios,
+      Osakidetza, Lanbide y otras entidades.
+    - >-
+      Lo viví como migrante. Colombia Conecta57 reúne esa información en un solo sitio,
+      siempre enlazando a la fuente oficial, y añade lo que una web oficial no da: alguien
+      de la comunidad que ya pasó por lo mismo.
+  pending:
+    - Cuántas personas usan la plataforma
+
+beforeAfter:
+  - before: Buscar cada trámite en una web distinta, sin saber por dónde empezar.
+    after: Una guía de 16 temas con los pasos, lo que suelen pedir y el enlace a la página oficial.
+  - before: Preguntar en grupos de redes sociales y esperar a que alguien conteste.
+    after: Publicar «Yo necesito» o «Yo puedo» y recibir respuestas dentro de la plataforma.
+  - before: Ofertas de empleo y negocios de la comunidad repartidos por el boca a boca.
+    after: Oportunidades, negocios y eventos en un mismo sitio, con denuncia y moderación.
+
+decisions:
+  - title: Enlazar a la fuente oficial, no copiarla
+    context: Los requisitos de un trámite cambian, y una copia desactualizada puede hacer perder una cita.
+    decision: >-
+      Cada tema de la guía explica los pasos con palabras sencillas y enlaza a la página
+      oficial, sin alojar copias de formularios ni documentos. Todo se marca como
+      información orientativa y cada tema lleva su fecha de revisión.
+    why: Quien consulta sabe siempre dónde está la versión vigente.
+  - title: Privacidad primero
+    context: La comunidad migrante puede ser vulnerable, y lo que se publica sobre ella puede usarse en su contra.
+    decision: >-
+      El registro nunca pide documentos de identidad ni situación migratoria. Los
+      contactos se hacen dentro de la plataforma, sin exponer teléfonos ni direcciones, y
+      la ayuda mutua solo la ven los miembros registrados.
+    why: Pedir ayuda no debería exponer a nadie.
+  - title: La base de datos decide quién ve qué
+    context: Las reglas que solo están en la interfaz se pueden saltar llamando directamente a la API.
+    decision: >-
+      Todas las tablas tienen Row Level Security desde la primera migración, con permisos
+      por columna. Moderación y administración exigen un segundo factor (TOTP) que
+      comprueba la propia base de datos.
+    why: Las reglas se cumplen aunque alguien use la API sin pasar por la web.
+  - title: Moderación con denuncias y ocultación automática
+    context: Las ofertas falsas de empleo o vivienda son un riesgo real para quien acaba de llegar.
+    decision: >-
+      Todo lo publicado se puede denunciar. Con 3 denuncias de personas distintas, el
+      contenido se oculta hasta que moderación lo revisa, y los negocios y eventos los
+      aprueba siempre una persona.
+    why: Un fraude deja de verse antes de que haga daño.
+  - title: Pruebas separadas de producción
+    context: Probar con datos reales podría escribir a personas reales.
+    decision: >-
+      Producción corre en un servidor propio con Supabase autoalojado en Docker. Las
+      pruebas van en otro dominio, con otra base de datos y datos inventados, y los
+      cambios pasan por pruebas antes de llegar a producción.
+    why: Se puede probar sin riesgo para los datos ni para la comunidad.
+
+gallery:
+  - src: ../../assets/images/colombia-conecta/guia.webp
+    alt: Guía para vivir en Bilbao con un aviso de información orientativa, un buscador y tarjetas de temas como empadronarte, tarjeta sanitaria y extranjería
+    caption: La guía, con buscador y 16 temas para los primeros pasos en Bizkaia.
+  - src: ../../assets/images/colombia-conecta/tema-guia.webp
+    alt: Tema Empadronarte de la guía, con una explicación, un botón para descargar en PDF y los pasos numerados
+    caption: Cada tema explica los pasos y lo que suelen pedir, con el enlace a la página oficial.
+  - src: ../../assets/images/colombia-conecta/ayuda-mutua.webp
+    alt: Página de Ayuda mutua con el aviso de que las publicaciones solo las ven los miembros registrados
+    caption: La ayuda mutua solo la ven los miembros registrados, para proteger a quien pide ayuda.
+  - src: ../../assets/images/colombia-conecta/inicio-movil.webp
+    alt: Inicio de Colombia Conecta57 en el móvil, con el lema, el panel Yo necesito y la barra de navegación inferior
+    caption: Pensada primero para el móvil e instalable como app.
+    shape: portrait
+galleryPending: null
+
+architecture:
+  summary: >-
+    Una PWA en React servida desde el servidor propio y un Supabase autoalojado en Docker,
+    con su propio PostgreSQL, separado del resto de proyectos.
+  layers:
+    - label: Comunidad
+      items: [Guía, Ayuda mutua, Oportunidades, Negocios, Eventos]
+      note: PWA instalable en colombiaconecta57.es.
+    - label: Moderación
+      items: [Denuncias, Revisión, Personas, Registro]
+      note: Panel /admin con verificación en dos pasos.
+    - label: Servidor
+      items: [Supabase, PostgreSQL, Funciones]
+      note: En Docker detrás de Nginx Proxy Manager, con copias de seguridad cifradas.
+    - label: Despliegue
+      items: [GitHub Actions, Docker]
+      note: Cada cambio en main se despliega solo y vuelve atrás si la web no responde.
+
+stack:
+  - layer: Interfaz
+    tech: [React, TypeScript, Vite, Tailwind CSS]
+    why: Una PWA pensada para el móvil, con las páginas públicas prerenderizadas para buscadores.
+  - layer: Datos y acceso
+    tech: [Supabase, PostgreSQL]
+    why: Registro, sesiones y Row Level Security en cada tabla.
+  - layer: Avisos
+    tech: [Supabase Functions, pg_cron]
+    why: Correos de contacto, de ofertas y de negocios, y el borrado de datos caducados.
+  - layer: Despliegue
+    tech: [Docker, GitHub Actions]
+    why: En el servidor propio, con migraciones que solo se aplican tras aprobarlas.
+
+results:
+  - value: "16"
+    label: temas en la guía, con 43 enlaces a fuentes oficiales
+  - value: "6"
+    label: módulos, de la guía a la moderación
+  - value: "112"
+    label: municipios de Bizkaia en el registro
+  - value: null
+    label: miembros registrados
+    pendingHint: Personas registradas en la plataforma
+
+next: >-
+  Revisar con la comunidad cada tema de la guía y dar a conocer la plataforma en los grupos
+  de colombianos de Bizkaia.

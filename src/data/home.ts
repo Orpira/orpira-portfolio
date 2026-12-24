@@ -37,7 +37,7 @@ export interface Stat {
 
 export const stats: Stat[] = [
 	{ value: "15+", label: "años gestionando un departamento de TI" },
-	{ value: "3", label: "apps propias en producción" },
+	{ value: "4", label: "apps propias en producción" },
 	{ value: "1", label: "base de código: web, PWA y Android" },
 ];
 
@@ -59,6 +59,7 @@ const P = {
 	domino: { label: "Dominó 3D", href: "/casos/juegos" },
 	delicias: { label: "Las Delicias", href: "/casos/las-delicias" },
 	inout: { label: "Inout", href: "/casos/inout" },
+	colombia: { label: "Colombia Conecta57", href: "/casos/colombia-conecta" },
 };
 
 export const capabilities: Capability[] = [
@@ -66,7 +67,7 @@ export const capabilities: Capability[] = [
 		title: "Apps web y PWA",
 		summary: "Aplicaciones que se instalan desde el navegador, funcionan sin conexión y guardan los datos donde tienen que estar.",
 		tech: ["React", "TypeScript", "IndexedDB", "PWA"],
-		proof: [P.delicias, P.balance, P.webwiz, P.inout],
+		proof: [P.colombia, P.delicias, P.balance, P.webwiz, P.inout],
 	},
 	{
 		title: "Android desde el mismo código",
@@ -96,7 +97,7 @@ export const capabilities: Capability[] = [
 		title: "Datos y despliegue",
 		summary: "Autenticación, base de datos y puesta en producción, de la primera versión a una app que usa gente real.",
 		tech: ["Supabase", "PostgreSQL", "Vercel"],
-		proof: [P.delicias, P.webwiz, P.prl],
+		proof: [P.colombia, P.delicias, P.webwiz, P.prl],
 	},
 ];
 
